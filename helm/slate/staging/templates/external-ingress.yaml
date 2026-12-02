@@ -10,6 +10,9 @@ metadata:
     alb.ingress.kubernetes.io/target-type: {{ .Values.ingress.external.alb.targetType }}
     alb.ingress.kubernetes.io/healthcheck-path: {{ .Values.ingress.external.alb.healthcheckPath }}
     alb.ingress.kubernetes.io/healthcheck-port: {{ .Values.ingress.external.alb.healthcheckPort }}
+    {{- if .Values.redirect.enabled }}
+    alb.ingress.kubernetes.io/actions.redirect: {{ dict "type" "redirect" "redirectConfig" (dict "protocol" "HTTPS" "port" "443" "host" .Values.redirect.host "path" .Values.redirect.path "query" "" "statusCode" "HTTP_301") | toJson | squote }}
+    {{- end }}
 
 spec:
   ingressClassName: {{ .Values.ingress.external.ingressClassName }}
@@ -22,7 +25,13 @@ spec:
             pathType: Prefix
             backend:
               service:
+                {{- if $.Values.redirect.enabled }}
+                name: redirect
+                port:
+                  name: use-annotation
+                {{- else }}
                 name: {{ $.Values.environmentPrefix }}-{{ $.Values.appName }}-service
                 port:
                   number: {{ $.Values.service.ports.port }}
+                {{- end }}
     {{- end }}

@@ -8,7 +8,7 @@ appName: "slate"
 # Deployment (Web App)
 # ------------------------------------------------------------------
 revisionHistoryLimit: 1
-replicas: 2
+replicas: 0
 
 strategy:
   type: "RollingUpdate"
@@ -91,3 +91,8 @@ hostsInternal:
 
 hostsExternal:
   - "boost-docs.stg.lwolf.com"
+
+redirect:
+  enabled: true
+  host: "apidocs.lwolf.com"
+  path: "/doc/homespotter"
